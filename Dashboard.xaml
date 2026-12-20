@@ -1,0 +1,126 @@
+<Window x:Class="Rimzh.Dashboard" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Rimzh Auto   /   汉化工作台" Width="1370" Height="895" MinWidth="1080" MinHeight="750" WindowStartupLocation="CenterScreen" FontFamily="Microsoft YaHei UI" Background="#F1F4F6" Foreground="#182E39" UseLayoutRounding="True">
+ <Window.Resources>
+  <Style TargetType="Button">
+   <Setter Property="Margin" Value="5,0,0,0"/><Setter Property="Padding" Value="10,7"/><Setter Property="Background" Value="#E5EFF1"/><Setter Property="Foreground" Value="#163F4B"/><Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+    <Border x:Name="ButtonBase" CornerRadius="5" Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}"><ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center"/></Border>
+    <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="ButtonBase" Property="Opacity" Value="0.8"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter TargetName="ButtonBase" Property="Opacity" Value="0.43"/></Trigger></ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style TargetType="DataGrid">
+   <Setter Property="CanUserAddRows" Value="False"/><Setter Property="IsReadOnly" Value="True"/><Setter Property="CanUserResizeRows" Value="False"/><Setter Property="AutoGenerateColumns" Value="False"/>
+   <Setter Property="GridLinesVisibility" Value="Horizontal"/><Setter Property="HeadersVisibility" Value="Column"/><Setter Property="HorizontalGridLinesBrush" Value="#EFF3F5"/>
+   <Setter Property="BorderThickness" Value="0"/><Setter Property="RowHeight" Value="31"/><Setter Property="Background" Value="White"/><Setter Property="Foreground" Value="#20414E"/>
+  </Style>
+  <Style TargetType="DataGridColumnHeader"><Setter Property="Background" Value="#ECF2F4"/><Setter Property="Foreground" Value="#475F6C"/><Setter Property="Padding" Value="8,7"/></Style>
+  <Style TargetType="DataGridCell">
+   <Setter Property="BorderThickness" Value="0"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="DataGridCell"><Border Background="{TemplateBinding Background}" Padding="8,0"><ContentPresenter VerticalAlignment="Center"/></Border></ControlTemplate></Setter.Value></Setter>
+   <Style.Triggers><Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="#D4EEE9"/><Setter Property="Foreground" Value="#085B54"/></Trigger></Style.Triggers>
+  </Style>
+  <Style x:Key="Detail" TargetType="TextBox"><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="VerticalScrollBarVisibility" Value="Auto"/><Setter Property="Padding" Value="9,7"/><Setter Property="IsReadOnly" Value="True"/><Setter Property="BorderThickness" Value="0"/><Setter Property="FontSize" Value="14"/><Setter Property="Foreground" Value="#183847"/></Style>
+ </Window.Resources>
+
+ <DockPanel>
+  <Border DockPanel.Dock="Top" Background="#132F3F" Padding="21,13">
+   <DockPanel>
+    <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+     <Button Click="ProjectOptions" Content="项目与 Git"/>
+     <Button Name="DraftButton" Click="BrowseDrafts" Content="草稿  0" ToolTip="查看、复制或放弃当前窗口的未保存译文" IsEnabled="False"/>
+     <Button Click="SettingsClick" Content="版本与语言"/>
+     <Button Click="ReviewAll" Content="批量预览"/>
+     <Button Content="本地扫描" Click="Local"/><Button Content="检查 Steam 更新" Foreground="White" Background="#087C73" Click="Online"/>
+    </StackPanel>
+    <StackPanel Orientation="Horizontal"><TextBlock Text="Rimzh Auto" FontSize="23" FontWeight="Bold" Foreground="White"/><TextBlock Name="VersionLabel" Margin="16,0" Foreground="#AAC4D0" VerticalAlignment="Center" FontSize="14"/></StackPanel>
+   </DockPanel>
+  </Border>
+  <TextBlock DockPanel.Dock="Bottom" x:Name="Status" Foreground="#496577" Margin="20,6,20,9" TextTrimming="CharacterEllipsis"/>
+  <Grid Margin="14,12,14,0" x:Name="Body">
+   <Grid.ColumnDefinitions><ColumnDefinition Width="328" MinWidth="286"/><ColumnDefinition Width="10"/><ColumnDefinition Width="*" MinWidth="718"/></Grid.ColumnDefinitions>
+   <Border Background="White" CornerRadius="8" Padding="10">
+    <DockPanel>
+     <UniformGrid DockPanel.Dock="Top" Columns="2" Margin="0,0,0,10">
+      <Button Click="NewPack" Content="＋ 新建汉化包" Margin="0" Foreground="White" Background="#087C73"/>
+      <Button Click="Publish" Content="上传创意工坊" ToolTip="为选中的整个汉化包设置多语言描述、依赖和可见性"/>
+     </UniformGrid>
+     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,9">
+      <Button DockPanel.Dock="Right" Name="ExcludeButton" Click="ExcludeFolders" Content="排除文件夹" ToolTip="按本机 Mods 子目录排除或恢复，不删除文件" Padding="8,5"/>
+      <TextBlock x:Name="Summary" FontSize="14" FontWeight="SemiBold" Margin="4,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="汉化项目"/>
+     </DockPanel>
+     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,9">
+      <TextBlock Text="查找" Margin="4,0,9,0" VerticalAlignment="Center" Foreground="#617788"/>
+      <TextBox Name="ProjectSearch" Padding="7,5" BorderBrush="#CAD8DF" TextChanged="FilterMods" ToolTip="项目名、包名或工坊 ID"/>
+     </DockPanel>
+     <DataGrid Name="Mods" AutoGenerateColumns="False" SelectionMode="Single" SelectionChanged="SelectMod">
+      <DataGrid.Columns>
+       <DataGridTextColumn Header="项目" Width="*" MinWidth="94" Binding="{Binding Name}"/>
+       <DataGridTextColumn Header="版本" Width="47" Binding="{Binding Version}"/>
+       <DataGridTextColumn Header="状态" Width="75" Binding="{Binding Status}"/>
+       <DataGridTextColumn Header="变更" Width="47" Binding="{Binding Changed}"/>
+      </DataGrid.Columns>
+     </DataGrid>
+    </DockPanel>
+   </Border>
+   <GridSplitter Grid.Column="1" Width="6" Background="Transparent" HorizontalAlignment="Center"/>
+   <Border Grid.Column="2" Background="White" Padding="14,11" CornerRadius="8">
+    <Grid>
+     <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+      <RowDefinition Height="*" MinHeight="92"/><RowDefinition Height="9"/>
+      <RowDefinition Height="0.57*" MinHeight="90"/><RowDefinition Height="0.52*" MinHeight="95"/>
+      <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+     </Grid.RowDefinitions>
+     <DockPanel>
+      <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+       <Button Content="汉化目录" Click="OpenMod"/>
+       <Button Content="建立版本" Click="Migrate"/>
+       <Button Content="检查" Click="Audit"/><Button Content="报告" Click="OpenReport"/>
+       <Button Content="历史与撤销" Click="Undo"/>
+       <Button Content="Git 差异与提交" Click="OpenGit"/>
+       <Button Content="预览提取" Click="Extract" Background="#087C73" Foreground="White"/>
+      </StackPanel>
+      <TextBlock Name="TitleText" FontWeight="SemiBold" FontSize="17" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+     </DockPanel>
+     <StackPanel Grid.Row="1" Margin="0,7">
+      <TextBlock Name="Stats" Foreground="#046F68" FontWeight="SemiBold" TextWrapping="Wrap"/>
+      <TextBox Name="Note" Margin="0,4,0,0" MaxHeight="44" TextWrapping="Wrap" IsReadOnly="True" VerticalScrollBarVisibility="Auto" Foreground="#647A84" BorderThickness="0"/>
+     </StackPanel>
+     <DockPanel Grid.Row="2" Margin="0,1,0,9">
+      <ComboBox Name="Filter" Width="108" Padding="6" SelectionChanged="FilterRows"/>
+      <ComboBox Name="Lang" Width="120" Margin="6,0" Padding="6" SelectionChanged="FilterRows"/>
+      <Button DockPanel.Dock="Right" Content="确认所选" Name="ConfirmButton" Click="Confirm"/>
+      <TextBlock Text="搜索" Foreground="#647A84" Margin="4,0,8,0" VerticalAlignment="Center"/>
+      <TextBox Name="Search" Padding="5" BorderBrush="#CAD8DF" TextChanged="FilterRows" ToolTip="Ctrl+F   翻译键、原文或译文"/>
+     </DockPanel>
+     <DataGrid Name="Rows" Grid.Row="3" AutoGenerateColumns="False" SelectionChanged="SelectRow" SelectionMode="Extended">
+      <DataGrid.Columns>
+       <DataGridTextColumn Header="类别" Width="77" Binding="{Binding Kind}"/><DataGridTextColumn Header="语言" Width="69" Binding="{Binding Lang}"/>
+       <DataGridTextColumn Header="翻译键" Width="1.28*" MinWidth="128" Binding="{Binding Name}"/><DataGridTextColumn Header="当前原文" Width="*" MinWidth="110" Binding="{Binding Current}"/>
+       <DataGridTextColumn Header="已有译文" Width="*" MinWidth="110" Binding="{Binding Chinese}"/><DataGridTextColumn Header="操作" Width="72" Binding="{Binding State}"/>
+      </DataGrid.Columns>
+     </DataGrid>
+     <GridSplitter Grid.Row="4" Background="#EFF3F4" Height="5" VerticalAlignment="Center" HorizontalAlignment="Stretch"/>
+     <Grid Grid.Row="5">
+      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+      <DockPanel Margin="0,0,4,0"><TextBlock DockPanel.Dock="Top" Text="旧原文" Margin="3,4" Foreground="#975334"/><TextBox Name="Old" Style="{StaticResource Detail}" Background="#FFF6EF"/></DockPanel>
+      <DockPanel Grid.Column="1" Margin="4,0"><TextBlock DockPanel.Dock="Top" Text="当前原文" Margin="3,4" Foreground="#057269"/><TextBox Name="Current" Style="{StaticResource Detail}" Background="#EBF8F5"/></DockPanel>
+      <DockPanel Grid.Column="2" Margin="4,0,0,0"><TextBlock Name="OtherTitle" DockPanel.Dock="Top" Text="参考译文" Margin="3,4" Foreground="#315875"/><TextBox Name="Chinese" Style="{StaticResource Detail}" Background="#F1F6FB"/></DockPanel>
+     </Grid>
+     <DockPanel Grid.Row="6">
+      <TextBlock DockPanel.Dock="Top" Name="EditTitle" Margin="3,7,0,5" Foreground="#0C5C60" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"/>
+      <TextBox Name="Editor" Style="{StaticResource Detail}" Background="#F9FBFD" BorderThickness="1" BorderBrush="#B7D4D2" IsReadOnly="False" AcceptsReturn="True" TextChanged="Editing" IsUndoEnabled="True"/>
+     </DockPanel>
+     <DockPanel Grid.Row="7" Margin="0,8,0,0">
+      <Button Content="VS Code 定位" Click="InCode"/>
+      <Button Content="文件差异" Click="InDiff" ToolTip="左侧为上次提取结果或上次编辑前内容，右侧为实际 Mod 文件"/>
+      <Button DockPanel.Dock="Right" Name="NextButton" Content="保存并确认  Ctrl+Enter" Foreground="White" Background="#087C73" Click="SaveNext"/>
+      <Button DockPanel.Dock="Right" Name="SaveButton" Content="保存  Ctrl+S" Click="SaveText"/>
+      <Button DockPanel.Dock="Right" Content="下一条  F8" Click="Advance"/>
+      <ComboBox Name="Tokens" ToolTip="插入原文占位符" SelectionChanged="InsertToken" Margin="8,0,2,0" Padding="4"/>
+     </DockPanel>
+     <TextBox Grid.Row="8" Name="PathText" IsReadOnly="True" BorderThickness="0" Foreground="#637A86" Margin="0,7,0,0" HorizontalScrollBarVisibility="Auto"/>
+    </Grid>
+   </Border>
+  </Grid>
+ </DockPanel>
+</Window>

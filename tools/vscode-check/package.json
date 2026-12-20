@@ -1,0 +1,1 @@
+{"name":"rimzh-check","publisher":"rimzh","version":"0.0.1","engines":{"vscode":"^1.90.0"},"main":"./test.js","extensionDependencies":["vscode.git"],"activationEvents":[]}
